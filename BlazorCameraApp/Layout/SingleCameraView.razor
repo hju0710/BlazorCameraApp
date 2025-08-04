@@ -1,0 +1,39 @@
+﻿@* BlazorCameraApp/Shared/SingleCameraView.razor(用途： 顯示單一一支攝影機畫面的可重複使用元件。) *@
+
+@* 容器 div，使用 position: relative; 以便定位內部的文字覆蓋 *@
+<div class="camera-container" style="position: relative; aspect-ratio: 16/9; background-color: #000;">
+    @* iframe 用於嵌入 go2rtc 的 WebRTC 播放頁面 *@
+    <iframe src="@_streamUrl"
+            frameborder="0"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowfullscreen
+            style="width: 100%; height: 100%; border: none;">
+    </iframe>
+
+    @* 在影像上方疊加一個 div 來顯示攝影機名稱 *@
+    <div style="position: absolute; bottom: 10px; left: 10px; padding: 4px 8px; background-color: rgba(0, 0, 0, 0.6); color: white; font-size: 14px; border-radius: 4px; pointer-events: none;">
+        @* 顯示從父層傳遞過來的攝影機名稱 *@
+        @Camera.Name
+    </div>
+</div>
+
+@code {
+    // 定義一個名為 Camera 的參數，用於接收父層元件傳遞的攝影機資訊
+    [Parameter, EditorRequired]
+    public CameraInfo Camera { get; set; } = null!;
+
+    // 用於儲存 iframe 的來源 URL
+    private string _streamUrl = string.Empty;
+
+    // 元件初始化時
+    protected override void OnInitialized()
+    {
+        if (Camera != null)
+        {
+            // 組合一個「相對路徑」的 URL。
+            // 瀏覽器會自動向它當前所在的網域 (也就是我們的 Proxy 伺服器) 發送請求。
+            // 我們在 URL 後面加上一個時間戳記，確保每次頁面載入時 iframe 都會強制刷新，避免快取問題。
+            _streamUrl = $"/webrtc.html?src={Camera.StreamName}&media=video&t={DateTime.Now.Ticks}";
+        }
+    }
+}

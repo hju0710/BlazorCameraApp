@@ -1,0 +1,38 @@
+﻿@* BlazorCameraApp/Pages/Home.razor
+用途： 應用程式的主頁面，負責顯示所有攝影機的網格。 *@
+
+@* 設定此元件的路由為網站根目錄 *@
+@page "/"
+@* 從依賴注入容器中注入 CameraService 的實例 *@
+@inject CameraService CamService
+
+<h3>多攝影機監控網格 (Multi-Camera Grid)</h3>
+
+@* 檢查攝影機清單是否為空，如果不為空才顯示網格 *@
+@if (cameras.Any())
+{
+    <div class="camera-grid-layout">
+        @* 遍歷攝影機清單，為每一台攝影機建立一個 SingleCameraView 元件 *@
+        @foreach (var camera in cameras)
+        {
+            @* @key 是一個給 Blazor 的重要提示，幫助它高效地更新列表 *@
+            <SingleCameraView Camera="camera" @key="camera.Id" />
+        }
+    </div>
+}
+else
+{
+    <p>正在載入攝影機清單...</p>
+}
+
+@code {
+    // 用於儲存從 CameraService 獲取到的攝影機清單
+    private IReadOnlyList<CameraInfo> cameras = new List<CameraInfo>();
+
+    // 元件初始化時執行的生命週期方法
+    protected override void OnInitialized()
+    {
+        // 呼叫服務以獲取攝影機資料
+        cameras = CamService.GetCameras();
+    }
+}
